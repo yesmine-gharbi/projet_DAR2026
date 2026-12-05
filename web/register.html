@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer un compte — CarLink</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="register">
+<header id="site-header" class="site-header"></header>
+
+<main class="container auth">
+  <section class="panel">
+    <h1>Créer un compte</h1>
+    <p class="muted" style="margin:8px 0 22px">Un compte client suffit pour réserver une voiture.</p>
+    <form id="register" class="form-grid" novalidate>
+      <label class="field full"><span>Nom complet</span><input class="input" name="fullName" autocomplete="name" required minlength="3"></label>
+      <label class="field"><span>Adresse e-mail</span><input class="input" type="email" name="email" autocomplete="email" required></label>
+      <label class="field"><span>Téléphone</span><input class="input" name="phone" autocomplete="tel" placeholder="Ex. 98 123 456"></label>
+      <label class="field"><span>Mot de passe</span><input class="input" type="password" name="password" autocomplete="new-password" required minlength="6"></label>
+      <label class="field"><span>Confirmer le mot de passe</span><input class="input" type="password" name="confirm" autocomplete="new-password" required></label>
+      <div id="msg" class="full" role="alert"></div>
+      <button class="btn btn-rmi btn-block full" type="submit">Créer mon compte</button>
+    </form>
+    <p class="small" style="margin-top:22px">Déjà inscrit ? <a href="login.html">Se connecter</a></p>
+  </section>
+
+</main>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script>
+(async function () {
+  const { $, esc } = CL;
+  const form = $("#register");
+  await CL.ready;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    const r = await CL.api("/api/register", data, { redirectOnAuth: false });
+    const frames = [];
+    if (r.trace) frames.push(r.trace);
+    if (!r.ok) {
+      btn.disabled = false;
+      $("#msg").innerHTML = `<div class="alert alert-error">${esc(r.error)}</div>`;
+      return;
+    }
+    const l = await CL.api("/api/login", { email: data.email, password: data.password }, { redirectOnAuth: false });
+    if (l.trace) frames.push(l.trace);
+
+    $("#msg").innerHTML = `<div class="alert alert-ok">Compte créé pour ${esc(r.data.fullName)}. Vous êtes connecté, redirection vers le catalogue…</div>`;
+    setTimeout(() => (location.href = "cars.html"), 2200);
+  });
+})();
+</script>
+</body>
+</html>

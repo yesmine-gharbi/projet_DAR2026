@@ -1,0 +1,77 @@
+classDiagram
+  direction LR
+  class CarLinkRemote {
+    <<interface Remote>>
+    +register(fullName, email, phone, password) UserDto
+    +login(email, password) SessionDto
+    +logout(token) void
+    +reserve(token, carId, start, end) ReservationDto
+    +cancelReservation(token, id) ReservationDto
+    +myReservations(token) List~ReservationDto~
+    +addCar(token, CarDto) CarDto
+    +updateCar(token, CarDto) CarDto
+    +setCarActive(token, carId, active) CarDto
+    +allReservations(token) List~ReservationDto~
+    +allUsers(token) List~UserDto~
+    +statistics(token) StatsDto
+    +ping() String
+  }
+  class CarLinkRemoteImpl {
+    -sessions Map~String,Integer~
+    -requireUser(token) UserDto
+    -requireAdmin(token) UserDto
+  }
+  class UnicastRemoteObject
+  class DataStore {
+    -cars Map~Integer,Car~
+    -users Map~Integer,User~
+    -reservations Map~Integer,Reservation~
+    +listCars() List~CarDto~
+    +filterCars(...) List~CarDto~
+    +availableBetween(start, end) List~CarDto~
+    +reserve(userId, carId, start, end) ReservationDto
+    +cancel(userId, isAdmin, id) ReservationDto
+    +addCar(CarDto) CarDto
+    +statistics() StatsDto
+  }
+  class CarCatalogTcpServer {
+    -store DataStore
+    -port int
+    +start()
+    ~process(line) List~String~
+  }
+  class CarCatalogTcpClient {
+    +send(command) TcpResponse
+    +listCars() List~CarDto~
+  }
+  class TcpProtocol {
+    +encodeCar(CarDto) String
+    +decodeCar(line) CarDto
+  }
+  class Car { id; brand; model; year; pricePerDay; active }
+  class User { id; fullName; email; role; salt; passwordHash }
+  class Reservation { id; carId; userId; start; end; totalPrice; status }
+  class CarDto
+  class UserDto
+  class ReservationDto
+  class SessionDto
+  class StatsDto
+  class CarLinkWebServer
+  class TcpGateway
+  class RmiGateway
+  CarLinkRemoteImpl ..|> CarLinkRemote
+  CarLinkRemoteImpl --|> UnicastRemoteObject
+  CarLinkRemoteImpl --> DataStore
+  CarCatalogTcpServer --> DataStore
+  CarCatalogTcpServer ..> TcpProtocol
+  CarCatalogTcpClient ..> TcpProtocol
+  DataStore "1" o-- "*" Car
+  DataStore "1" o-- "*" User
+  DataStore "1" o-- "*" Reservation
+  Reservation --> Car : carId
+  Reservation --> User : userId
+  CarLinkWebServer --> TcpGateway
+  CarLinkWebServer --> RmiGateway
+  TcpGateway --> CarCatalogTcpClient
+  RmiGateway --> CarLinkRemote : stub
+  SessionDto --> UserDto

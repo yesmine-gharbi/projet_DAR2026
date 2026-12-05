@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="CarLink complet (serveurs + web)" type="CompoundRunConfigurationType">
+    <toRun name="1 - Serveurs TCP + RMI" type="Application" />
+    <toRun name="2 - Serveur web" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

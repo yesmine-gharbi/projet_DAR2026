@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant N as Navigateur
+  participant W as CarLinkWebServer :8080
+  participant T as CarCatalogTcpServer :5000
+  participant D as DataStore
+  N->>W: GET /api/cars?brand=Kia&available=1
+  W->>T: connexion TCP (Socket)
+  W->>T: "FILTER||Kia|||1||\n"
+  T->>D: filterCars(...)  [synchronized]
+  D-->>T: List<CarDto>
+  T-->>W: "OK|2\n"
+  T-->>W: "CAR|1|Kia|Picanto|...\n"
+  T-->>W: "CAR|10|Kia|Sportage|...\n"
+  T-->>W: "END\n"
+  W->>T: "QUIT\n" puis fermeture
+  W-->>N: JSON { data: [...], trace: {...} }

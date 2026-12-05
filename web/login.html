@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — CarLink</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+<header id="site-header" class="site-header"></header>
+
+<main class="container auth">
+  <section class="panel">
+    <h1>Connexion</h1>
+    <p class="muted" style="margin:8px 0 22px">Accédez à vos réservations ou au tableau de bord administrateur.</p>
+    <form id="login" class="stack" novalidate>
+      <label class="field"><span>Adresse e-mail</span><input class="input" type="email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Mot de passe</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
+      <div id="msg" role="alert"></div>
+      <button class="btn btn-rmi btn-block" type="submit">Se connecter</button>
+    </form>
+    <div style="margin-top:22px">
+      <span class="small muted">Comptes de démonstration</span>
+      <div class="demo-accounts">
+        <button class="btn btn-light btn-sm" data-email="client@carlink.tn" data-pw="client123">Client : client@carlink.tn</button>
+        <button class="btn btn-light btn-sm" data-email="admin@carlink.tn" data-pw="admin123">Admin : admin@carlink.tn</button>
+      </div>
+    </div>
+    <p class="small" style="margin-top:22px">Pas encore de compte ? <a href="register.html">Créer un compte</a></p>
+  </section>
+
+</main>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script>
+(async function () {
+  const { $, esc } = CL;
+  const form = $("#login");
+  CL.$$(".demo-accounts button").forEach((b) => b.onclick = () => {
+    form.email.value = b.dataset.email;
+    form.password.value = b.dataset.pw;
+    form.requestSubmit();
+  });
+  await CL.ready;
+  if (CL.user) $("#msg").innerHTML = `<div class="alert alert-info">Vous êtes déjà connecté en tant que ${esc(CL.user.fullName)}.</div>`;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    const r = await CL.api("/api/login", { email: form.email.value, password: form.password.value }, { redirectOnAuth: false });
+    btn.disabled = false;
+    if (!r.ok) {
+      $("#msg").innerHTML = `<div class="alert alert-error">${esc(r.error)}</div>`;
+      return;
+    }
+    $("#msg").innerHTML = `<div class="alert alert-ok">Bienvenue ${esc(r.data.fullName)}. Redirection…</div>`;
+    const next = CL.param("next") || (r.data.role === "ADMIN" ? "admin.html" : "cars.html");
+    setTimeout(() => (location.href = next), 1400);
+  });
+})();
+</script>
+</body>
+</html>

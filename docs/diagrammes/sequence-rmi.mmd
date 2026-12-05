@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant N as Navigateur
+  participant W as CarLinkWebServer :8080
+  participant R as Registre RMI :1099
+  participant O as CarLinkRemoteImpl :1100
+  participant D as DataStore
+  N->>W: POST /api/reservations (carId, start, end)
+  W->>R: lookup("CarLinkService") (une seule fois)
+  R-->>W: stub CarLinkRemote
+  W->>O: stub.reserve(token, 4, LocalDate, LocalDate)
+  Note over W,O: arguments sérialisés
+  O->>O: requireUser(token)
+  O->>D: reserve(userId, 4, start, end) [synchronized]
+  alt voiture libre
+    D-->>O: ReservationDto
+    O-->>W: ReservationDto (sérialisé)
+    W-->>N: JSON ok + trace
+  else déjà réservée
+    D-->>O: throw CarLinkException
+    O-->>W: CarLinkException relancée chez le client
+    W-->>N: JSON erreur + trace
+  end

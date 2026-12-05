@@ -1,0 +1,8 @@
+Ce dossier contient les données de CarLink (fichiers texte, champs séparés par |) :
+  cars.txt          voitures
+  users.txt         utilisateurs (mots de passe hachés SHA-256 + sel)
+  reservations.txt  réservations
+
+Ils sont créés automatiquement au premier démarrage de CarLinkServerMain
+avec un jeu de démonstration. Supprimez ces trois fichiers pour revenir
+au jeu de démonstration initial.

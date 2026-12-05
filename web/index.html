@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CarLink — Location de voitures</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+<header id="site-header" class="site-header"></header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1>Louez la bonne voiture, au bon moment.</h1>
+      <form class="search-card" id="hero-search" action="cars.html">
+        <label class="field field-q"><span>Marque ou modèle</span><input class="input" name="q" placeholder="Ex. Toyota, SUV, hybride"></label>
+        <label class="field"><span>Début</span><input class="input" type="date" name="start" id="h-start"></label>
+        <label class="field"><span>Fin</span><input class="input" type="date" name="end" id="h-end"></label>
+        <button class="btn btn-rmi" type="submit">Voir les voitures</button>
+      </form>
+    </div>
+    <div class="road" id="road" aria-hidden="true"></div>
+  </div>
+</section>
+<br>
+<br>
+<br>
+<section class="section" style="padding-top:8px">
+  <div class="container">
+    <div class="spread" style="margin-bottom:20px">
+      <h2>Libres aujourd'hui</h2>
+      <span class="via" id="featured-via"></span>
+    </div>
+    <div class="cars-grid" id="featured"><p class="muted">Chargement du catalogue…</p></div>
+    <p style="margin-top:22px"><a class="btn btn-primary" href="cars.html">Tout le catalogue</a></p>
+  </div>
+</section>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

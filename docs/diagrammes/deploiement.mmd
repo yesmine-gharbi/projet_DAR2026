@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph PC_Client["Poste client"]
+    B["Navigateur web<br/>HTML / CSS / JavaScript"]
+  end
+  subgraph JVM_Web["JVM n°2 : CarLinkWebServer"]
+    W["Serveur HTTP Java<br/>com.sun.net.httpserver<br/>port 8080"]
+    TG["TcpGateway<br/>CarCatalogTcpClient"]
+    RG["RmiGateway<br/>stub CarLinkRemote"]
+    W --> TG
+    W --> RG
+  end
+  subgraph JVM_Srv["JVM n°1 : CarLinkServerMain"]
+    T["CarCatalogTcpServer<br/>ServerSocket port 5000"]
+    REG["Registre RMI<br/>port 1099"]
+    O["CarLinkRemoteImpl<br/>objet exporté port 1100"]
+    DS[("DataStore partagé<br/>synchronized")]
+    T --> DS
+    O --> DS
+  end
+  F[("Fichiers data/<br/>cars.txt users.txt<br/>reservations.txt")]
+  B -- "HTTP / JSON" --> W
+  TG -- "TCP : lignes de texte" --> T
+  RG -. "lookup CarLinkService" .-> REG
+  RG -- "RMI : appels de méthodes" --> O
+  DS --- F
+  classDef tcp fill:#E1F3F0,stroke:#0F9D8F,color:#0A6B62
+  classDef rmi fill:#FBF0D4,stroke:#E2A400,color:#855700
+  class T,TG tcp
+  class O,REG,RG rmi

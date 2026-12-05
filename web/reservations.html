@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes réservations — CarLink</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="reservations">
+<header id="site-header" class="site-header"></header>
+
+<main class="container">
+  <div class="page-head spread">
+    <div>
+      <h1 style="font-size:clamp(1.9rem,3.2vw,2.6rem)">Mes réservations</h1>
+      <p class="lead">Cette page assemble deux sources : vos réservations arrivent par RMI, les fiches des voitures par TCP.</p>
+    </div>
+    <div class="stack" style="--gap:6px">
+      <span class="via" id="via-rmi"></span>
+      <span class="via" id="via-tcp"></span>
+    </div>
+  </div>
+
+  <div class="spread" style="margin-bottom:16px">
+    <div class="row" id="summary"></div>
+    <label class="check"><input type="checkbox" id="show-cancelled"> Afficher les réservations annulées</label>
+  </div>
+  <div class="res-list" id="list"><p class="muted">Chargement…</p></div>
+</main>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script>
+(async function () {
+  const { $, esc } = CL;
+  let reservations = [], carsById = {};
+
+  function render() {
+    const show = $("#show-cancelled").checked;
+    const today = CL.today();
+    const list = reservations.filter((r) => show || r.status === "CONFIRMEE");
+    const active = reservations.filter((r) => r.status === "CONFIRMEE");
+    const upcoming = active.filter((r) => r.start > today).length;
+    const ongoing = active.filter((r) => r.start <= today && r.end >= today).length;
+    $("#summary").innerHTML = `<span class="status status-ok">${upcoming} à venir</span><span class="status status-mute">${ongoing} en cours</span>
+      <span class="small muted">${reservations.length - active.length} annulée(s)</span>`;
+    if (!list.length) {
+      $("#list").innerHTML = `<div class="empty"><h3>Aucune réservation pour l'instant</h3><p>Choisissez une voiture dans le catalogue et vos dates.</p>
+        <p style="margin-top:14px"><a class="btn btn-primary" href="cars.html">Parcourir le catalogue</a></p></div>`;
+      return;
+    }
+    $("#list").innerHTML = list.map((r) => {
+      const car = carsById[r.carId] || { brand: r.carLabel, model: "", category: "Citadine", color: "#8796AD" };
+      const cancelled = r.status !== "CONFIRMEE";
+      const past = r.end < today;
+      const badge = cancelled ? '<span class="status status-off">Annulée</span>'
+        : past ? '<span class="status status-mute">Terminée</span>'
+        : r.start <= today ? '<span class="status status-ok">En cours</span>' : '<span class="status status-ok">Confirmée</span>';
+      return `<article class="res${cancelled ? " cancelled" : ""}">
+        <div class="mini-art">${CL.carArt(car)}</div>
+        <div>
+          <div class="row" style="gap:10px">${badge}<span class="small muted">Réservation #${r.id}</span></div>
+          <h3 style="margin-top:6px">${esc(r.carLabel)}</h3>
+          <div class="dates"><span>${CL.dateShort(r.start)}</span><span class="sep"></span><span>${CL.dateShort(r.end)}</span>
+            <span class="small muted">${r.days} jour${r.days > 1 ? "s" : ""}</span></div>
+        </div>
+        <div class="res-side">
+          <strong>${CL.price(r.totalPrice)}</strong>
+          ${!cancelled && !past ? `<button class="btn btn-danger btn-sm" data-cancel="${r.id}">Annuler</button>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  async function load() {
+    const [res, cars] = await Promise.all([CL.api("/api/reservations"), CL.api("/api/cars")]);
+    if (cars.ok) {
+      carsById = Object.fromEntries(cars.data.map((c) => [c.id, c]));
+      $("#via-tcp").innerHTML = `${CL.chan("TCP")} illustrations : <code>${esc(cars.trace.request)}</code>`;
+    }
+    if (!res.ok) {
+      $("#list").innerHTML = `<div class="alert alert-error">${esc(res.error)}</div>`;
+      return;
+    }
+    reservations = res.data;
+    $("#via-rmi").innerHTML = `${CL.chan("RMI")} <code>myReservations(token)</code> · ${res.data.length} objet(s) ReservationDto`;
+    render();
+  }
+
+  $("#show-cancelled").addEventListener("change", render);
+  $("#list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cancel]");
+    if (!b) return;
+    if (!b.dataset.armed) { // confirmation en deux clics
+      b.dataset.armed = "1";
+      b.textContent = "Confirmer l'annulation";
+      setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "Annuler"; } }, 4000);
+      return;
+    }
+    b.disabled = true;
+    const r = await CL.api("/api/reservations/cancel", { id: b.dataset.cancel });
+    if (r.ok) {
+      CL.toast("Réservation #" + r.data.id + " annulée", "ok", r.trace);
+      load();
+    } else {
+      CL.toast(r.error, "error", r.trace);
+      b.disabled = false;
+    }
+  });
+
+  const user = await CL.ready;
+  if (!user) {
+    location.href = "login.html?next=reservations.html";
+    return;
+  }
+  load();
+})();
+</script>
+</body>
+</html>

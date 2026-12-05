@@ -1,0 +1,28 @@
+flowchart LR
+  V(["Visiteur"])
+  C(["Client"])
+  A(["Administrateur"])
+  subgraph S["Système CarLink"]
+    direction TB
+    U1["Consulter le catalogue (TCP)"]
+    U2["Rechercher / filtrer (TCP)"]
+    U3["Voir la fiche d'une voiture (TCP)"]
+    U4["Voir les voitures libres sur une période (TCP)"]
+    U5["Créer un compte (RMI)"]
+    U6["Se connecter (RMI)"]
+    U7["Réserver une voiture (RMI)"]
+    U8["Annuler sa réservation (RMI)"]
+    U9["Consulter ses réservations (RMI)"]
+    U10["Ajouter / modifier une voiture (RMI)"]
+    U11["Activer / désactiver une voiture (RMI)"]
+    U12["Consulter réservations, clients, statistiques (RMI)"]
+  end
+  V --> U1 & U2 & U3 & U4 & U5 & U6
+  C --> U7 & U8 & U9
+  A --> U10 & U11 & U12
+  C -. "hérite de" .-> V
+  A -. "hérite de" .-> C
+  classDef tcp fill:#E1F3F0,stroke:#0F9D8F,color:#0A6B62
+  classDef rmi fill:#FBF0D4,stroke:#E2A400,color:#855700
+  class U1,U2,U3,U4 tcp
+  class U5,U6,U7,U8,U9,U10,U11,U12 rmi

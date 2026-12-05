@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voitures — CarLink</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="cars">
+<header id="site-header" class="site-header"></header>
+
+<main class="container">
+  <div class="page-head">
+    <h1 style="font-size:clamp(1.9rem,3.2vw,2.6rem)">Le parc CarLink</h1>
+
+  </div>
+
+  <div class="catalog">
+    <aside class="panel filters" aria-label="Filtres">
+      <form class="stack" id="filters" autocomplete="off">
+        <label class="field"><span>Recherche</span><input class="input" name="q" id="f-q" placeholder="Marque, modèle, catégorie…"></label>
+        <label class="field"><span>Marque</span><select class="select input" name="brand" id="f-brand"><option value="">Toutes les marques</option></select></label>
+        <div class="field"><span>Prix par jour (TND)</span>
+          <div class="price-pair">
+            <input class="input" name="min" id="f-min" type="number" min="0" step="5" placeholder="Min">
+            <input class="input" name="max" id="f-max" type="number" min="0" step="5" placeholder="Max">
+          </div>
+        </div>
+        <div class="field"><span>Libre sur la période</span>
+          <div class="date-pair">
+            <label>Du <input class="input" name="start" id="f-start" type="date"></label>
+            <label>Au <input class="input" name="end" id="f-end" type="date"></label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" name="available" id="f-av" value="1"> Libres aujourd'hui seulement</label>
+        <button class="btn btn-light btn-block" type="reset">Effacer les filtres</button>
+      </form>
+    </aside>
+
+    <section aria-live="polite">
+      <div class="spread" style="margin-bottom:14px">
+        <strong id="count">Chargement…</strong>
+        <span class="small muted">Cliquez sur une voiture pour voir sa fiche et la réserver.</span>
+      </div>
+      <div class="cars-grid" id="grid"></div>
+    </section>
+  </div>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Fiche voiture" aria-hidden="true">
+  <div class="drawer-head"><h3 id="d-title">Fiche voiture</h3><button class="icon-btn" id="d-close" aria-label="Fermer">✕</button></div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script src="js/cars.js"></script>
+</body>
+</html>

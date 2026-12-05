@@ -1,0 +1,4 @@
+out/
+data/*.txt
+!data/LISEZMOI.txt
+.idea/workspace.xml

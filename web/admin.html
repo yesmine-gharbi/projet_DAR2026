@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration — CarLink</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+<header id="site-header" class="site-header"></header>
+
+<main class="container">
+  <div class="page-head spread">
+    <div>
+      <h1 style="font-size:clamp(1.9rem,3.2vw,2.6rem)">Tableau de bord</h1>
+    </div>
+    <span class="via" id="via-stats"><span class="chan chan-rmi">RMI</span></span>
+  </div>
+
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="cars">Parc automobile</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="res">Réservations</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="users">Clients</button>
+  </div>
+
+  <section class="panel" data-panel="cars">
+    <div class="panel-head">
+      <div class="split-note"><span>Liste lue par</span><span class="chan chan-tcp">TCP</span><span>· modifications envoyées par</span><span class="chan chan-rmi">RMI</span></div>
+      <button class="btn btn-rmi" id="add-car">Ajouter une voiture</button>
+    </div>
+    <div id="shared-proof"></div>
+    <div class="table-wrap"><table class="table" id="cars-table"></table></div>
+  </section>
+  <section class="panel hidden" data-panel="res">
+    <div class="panel-head"><div class="split-note"><span class="chan chan-rmi">RMI</span><code>allReservations(token)</code></div></div>
+    <div class="table-wrap"><table class="table" id="res-table"></table></div>
+  </section>
+  <section class="panel hidden" data-panel="users">
+    <div class="panel-head"><div class="split-note"><span class="chan chan-rmi">RMI</span><code>allUsers(token)</code> · les mots de passe ne quittent jamais le serveur</div></div>
+    <div class="table-wrap"><table class="table" id="users-table"></table></div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="car-modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="drawer-head"><h3 id="m-title">Ajouter une voiture</h3><button class="icon-btn" id="m-close" aria-label="Fermer">✕</button></div>
+  <form id="car-form" class="drawer-body form-grid">
+    <input type="hidden" name="id">
+    <label class="field"><span>Marque</span><input class="input" name="brand" required></label>
+    <label class="field"><span>Modèle</span><input class="input" name="model" required></label>
+    <label class="field"><span>Année</span><input class="input" name="year" type="number" min="1990" required></label>
+    <label class="field"><span>Prix par jour (TND)</span><input class="input" name="pricePerDay" type="number" min="1" step="1" required></label>
+    <label class="field"><span>Catégorie</span><select class="select input" name="category"><option>Citadine</option><option>Berline</option><option>SUV</option><option>Utilitaire</option></select></label>
+    <label class="field"><span>Places</span><input class="input" name="seats" type="number" min="1" max="9" value="5" required></label>
+    <label class="field"><span>Boîte</span><select class="select input" name="transmission"><option>Manuelle</option><option>Automatique</option></select></label>
+    <label class="field"><span>Carburant</span><select class="select input" name="fuel"><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select></label>
+    <label class="field"><span>Couleur</span><input class="input" name="color" type="color" value="#2A63B8"></label>
+    <div class="field"><span>Aperçu</span><div id="m-preview" style="background:var(--mist);border-radius:10px;padding:4px"></div></div>
+    <label class="field full"><span>Description</span><textarea class="input" name="description" rows="2"></textarea></label>
+    <div id="m-msg" class="full"></div>
+    <div class="full row" style="justify-content:flex-end">
+      <button class="btn btn-light" type="button" id="m-cancel">Annuler</button>
+      <button class="btn btn-rmi" type="submit" id="m-submit">Enregistrer via RMI</button>
+    </div>
+  </form>
+</div>
+
+<footer id="site-footer"></footer>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
